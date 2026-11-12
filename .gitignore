@@ -1,0 +1,7 @@
+geckodriver
+geckodriver-v0.37.1-linux64.tar.gz
+geckodriver-v0.37.1-linux64.tar.gz.1
+uploads/
+report.json
+test_input.json
+.env
