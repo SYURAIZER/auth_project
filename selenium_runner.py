@@ -78,7 +78,10 @@ def test_custom_site(driver, login, password):
             else:
                 return "Ошибка (Сайт): Не удалось войти"
     except Exception as e:
-        return f"Ошибка (Сайт): Ошибка соединения"
+        msg = str(e)
+        if 'neterror' in msg or 'Reached error page' in msg or 'NS_ERROR' in msg:
+            return f"Ошибка (Сайт): Сервер {BASE_URL} недоступен — запусти php -S localhost:8000"
+        return f"Ошибка (Сайт): {type(e).__name__}: {msg[:80]}"
 
 def main():
     input_file = sys.argv[1]

@@ -41,10 +41,11 @@ $stmt->closeCursor();
 $correct = $_SESSION['puzzle']['correct'];
 $puzzle_ok = (array_values($pieces) == $correct);
 
-// 🚀 ХАК ДЛЯ SELENIUM: Если это тестовый аккаунт, капчу игнорируем!
-if ($user && isset($user['is_test']) && $user['is_test'] == 1) {
+// 🚀 Обход капчи ТОЛЬКО на тестовом сервере (порт 8000)
+$is_test_server = (($_SERVER['SERVER_PORT'] ?? '') === '8000');
+if ($is_test_server && $user && !empty($user['is_test'])) {
     $puzzle_ok = true;
-} // ← ЭТА СТРОКА ОБЯЗАТЕЛЬНА!
+}
 
         // Пользователь уже заблокирован в БД?
         if ($user && $user['blocked'] === 'blocked') {

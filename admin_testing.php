@@ -39,9 +39,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['test_file'])) {
             exec($command, $output, $return_code);
             
             if (file_exists($output_path)) {
-                $message = "✅ Тестирование завершено!";
-                $message_type = 'success';
-                $_SESSION['report_ready'] = true;
+    $rep = json_decode(file_get_contents($output_path), true) ?: [];
+    $ok = 0;
+    foreach ($rep as $r) {
+        if (strpos($r['site_status'] ?? '', 'Успех') !== false) $ok++;
+    }
+    $total_rep = count($rep);
+    if ($ok === $total_rep && $total_rep > 0) {
+        $message = "✅ Тестирование завершено: $ok из $total_rep успешно.";
+        $message_type = 'success';
+    } else {
+        $message = "⚠️ Тестирование завершено: $ok из $total_rep успешно. Проверь результаты ниже.";
+        $message_type = 'error';
+    }
+    $_SESSION['report_ready'] = true;
             } else {
                 $message = "❌ Ошибка при запуске Selenium. Проверьте консоль.";
                 $message_type = 'error';
@@ -56,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['test_file'])) {
 // Загрузка отчета (если есть)
 $report = [];
 $report_path = __DIR__ . '/uploads/report.json';
-if (file_exists($report_path) && !empty($message_type === 'success')) {
+if (file_exists($report_path)) {
     $report = json_decode(file_get_contents($report_path), true);
 }
 ?>
