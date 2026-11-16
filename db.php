@@ -3,6 +3,8 @@
 // Включаем показ ошибок для отладки
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
+// Часовой пояс системы (иначе date() даёт UTC и время бэкапов врёт на 7 часов)
+date_default_timezone_set('Asia/Krasnoyarsk');
 error_reporting(E_ALL);
 // ... дальше идет ваш код подключения ...
 $host = 'localhost';

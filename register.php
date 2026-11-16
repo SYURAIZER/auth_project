@@ -17,26 +17,42 @@ $message = '';
 $message_type = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $login     = trim($_POST['login']);
-    $password  = $_POST['password'];
-    $email     = trim($_POST['email']);
-    $selected  = $_POST['captcha'] ?? [];
-    $agreement = isset($_POST['agreement']) ? 'Принято' : 'Не принято';
+    $login        = trim($_POST['login'] ?? '');
+    $password     = $_POST['password'] ?? '';
+    $email        = trim($_POST['email'] ?? '');
+    $selected     = $_POST['captcha'] ?? [];
+    $agreement_ok = isset($_POST['agreement']);
+    $agreement    = $agreement_ok ? 'Принято' : 'Не принято';
+
+    // === СЕРВЕРНАЯ ВАЛИДАЦИЯ ===
+    $errors = [];
+    if (!preg_match('/^[a-zA-Z0-9_]{3,50}$/', $login)) {
+        $errors[] = 'Логин: 3–50 символов (латиница, цифры, _)';
+    }
+    if (strlen($password) < 6) {
+        $errors[] = 'Пароль: минимум 6 символов';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
+        $errors[] = 'Некорректный email';
+    }
+    if (!$agreement_ok) {
+        $errors[] = 'Необходимо принять пользовательское соглашение';
+    }
 
     $correct = $_SESSION['captcha']['correct'];
     sort($selected);
     sort($correct);
-    $captcha_ok = ($selected === $correct);
+    if ($selected !== $correct) {
+        $errors[] = 'Капча решена неверно';
+    }
 
-    if (!$captcha_ok) {
-        $message = "❌ Капча решена неверно! Попробуйте ещё раз.";
+    if ($errors) {
+        $message = '❌ ' . implode(' • ', $errors);
         $message_type = 'error';
-        // Перегенерируем капчу
         unset($_SESSION['captcha']);
         $_SESSION['captcha'] = generateCaptcha();
     } else {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-
         try {
             $stmt = $pdo->prepare("CALL sp_RegisterUser(:login, :password, :email, :captcha, :agreement, @result)");
             $stmt->execute([
@@ -51,9 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($result === 'SUCCESS') {
                 $message = "✅ Регистрация прошла успешно! Теперь вы можете войти.";
                 $message_type = 'success';
-                // ВАЖНО: перегенерируем капчу, а не просто удаляем
-                unset($_SESSION['captcha']);
-                $_SESSION['captcha'] = generateCaptcha();
             } else {
                 $message = $result;
                 $message_type = 'error';
@@ -62,6 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message = "Ошибка БД: " . $e->getMessage();
             $message_type = 'error';
         }
+        unset($_SESSION['captcha']);
+        $_SESSION['captcha'] = generateCaptcha();
     }
 }
 

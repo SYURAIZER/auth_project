@@ -166,6 +166,7 @@ $new_requests = $pdo->query("SELECT COUNT(*) FROM unblock_requests WHERE status 
                 <a href="notes.php" class="btn-small btn-blue" style="background: linear-gradient(135deg, #f59e0b, #d97706);">📝 Заметки</a>
 <a href="admin_testing.php" class="btn-small btn-blue" style="background: linear-gradient(135deg, #a855f7, #9333ea);">🧪 Тестирование</a>
                 <a href="admin_sysinfo.php" class="btn-small btn-blue" style="background: linear-gradient(135deg, #10b981, #059669);">🖥️ Мониторинг</a>
+                <a href="admin_backup.php" class="btn-small btn-blue" style="background: linear-gradient(135deg, #0ea5e9, #0284c7);">💾 Бэкапы</a>
                 <a href="dashboard.php" class="btn-small btn-gray">← В кабинет</a>
                 <a href="logout.php" class="btn-small btn-red">Выйти</a>
 

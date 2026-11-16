@@ -5,3 +5,4 @@ uploads/
 report.json
 test_input.json
 .env
+backups/

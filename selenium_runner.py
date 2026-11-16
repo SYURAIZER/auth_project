@@ -9,6 +9,12 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import os
 
+# === НАСТРОЙКИ ===
+# Порт тестового сервера. Берётся из переменной окружения TEST_PORT,
+# если она не задана — используется 8000.
+TEST_PORT = os.environ.get('TEST_PORT', '8000')
+BASE_URL = f"http://localhost:{TEST_PORT}"
+
 def get_driver():
     options = FirefoxOptions()
     # options.add_argument("--headless") # 👈 РАСКОММЕНТИРУЕШЬ, КОГДА ВСЕ ЗАРАБОТАЕТ
@@ -42,7 +48,7 @@ def test_phpmyadmin(driver, login, password):
 
 def test_custom_site(driver, login, password):
     try:
-        driver.get("http://localhost:8000/login.php")
+        driver.get(f"{BASE_URL}/login.php")
         WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.NAME, "login")))
         
         driver.find_element(By.NAME, "login").clear()
