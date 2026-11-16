@@ -3,9 +3,9 @@
    ============================== */
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+margin: 0;
+padding: 0;
+box-sizing: border-box;
 }
 
 body {
@@ -1707,9 +1707,9 @@ body {
 
 /* Исправление для админ-панели */
 body.admin-page {
-    display: block; /* Отключаем центрирование */
-    padding: 20px;  /* Отступы по краям */
-    overflow-x: hidden; /* Убираем горизонтальную прокрутку */
+display: block;
+padding: 20px;
+overflow-x: hidden;
 }
 
 /* Витрина заметок */
@@ -1782,4 +1782,11 @@ body.admin-page {
     height: 100%;
     border-radius: 10px;
     transition: width 0.5s ease;
+}
+
+/* Бейдж роли в личном кабинете — крупнее табличного */
+.dashboard .role-badge {
+padding: 8px 20px;
+font-size: 14px;
+margin: 10px 0 20px;
 }
