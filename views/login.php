@@ -1,4 +1,5 @@
 <?php
+/** @var PDO $pdo */
 /** @var string $old_login */
 /** @var array|null $blocked_user */
 /** @var array $puzzle */
