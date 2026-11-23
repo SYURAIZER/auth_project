@@ -1,79 +1,38 @@
 <?php
 /**
- * API эндпоинт: GET /api/notes
- * Возвращает список заметок в формате JSON.
- * 
- * Формат ответа:
- * [
- *   {
- *     "id": 1,
- *     "title_user": "Конференция ИТ - test_user1",
- *     "content": "Обсуждение новых технологий...",
- *     "formatted_date": "15.03.2027"
- *   },
- *   ...
- * ]
+ * СЛОЙ СЕРВЕРА: API заметок.
+ * Валидация → вызов модели → JSON. Никакого SQL и HTML.
  */
-
-// === ЗАГОЛОВКИ ===
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET');
 
-// === ПРОВЕРКА МЕТОДА (400 Bad Request) ===
+// Проверка метода
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(400);
-    echo json_encode([
-        'error' => 'Некорректный запрос. Поддерживается только метод GET.'
-    ], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['error' => 'Поддерживается только GET'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// === ПОДКЛЮЧЕНИЕ К БД ===
-try {
-    require __DIR__ . '/../db.php';
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode([
-        'error' => 'Ошибка подключения к базе данных'
-    ], JSON_UNESCAPED_UNICODE);
-    exit;
-}
-
-// === ПРОВЕРКА ПАРАМЕТРОВ (400 Bad Request) ===
-// Если передан id_user, он должен быть числом
+// Проверка параметра
 if (isset($_GET['id_user']) && !ctype_digit((string)$_GET['id_user'])) {
     http_response_code(400);
-    echo json_encode([
-        'error' => 'Параметр id_user должен быть числом.'
-    ], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['error' => 'id_user должен быть числом'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-// === ОСНОВНОЙ ЗАПРОС ===
 try {
-    $sql = "SELECT 
-                n.id, 
-                n.title, 
-                n.content, 
-                n.created_at, 
-                u.login
-            FROM notes n
-            JOIN `user` u ON n.id_user = u.id";
+    require __DIR__ . '/../db.php';
+    require __DIR__ . '/../models/NoteModel.php';
 
-    $params = [];
-    if (isset($_GET['id_user'])) {
-        $sql .= " WHERE n.id_user = ?";
-        $params[] = (int)$_GET['id_user'];
-    }
+    $model = new NoteModel($pdo);
 
-    $sql .= " ORDER BY n.created_at DESC";
+    // Вызов модели вместо SQL
+    $rows = isset($_GET['id_user'])
+        ? $model->getByUser((int)$_GET['id_user'])
+        : $model->getAll();
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-    $rows = $stmt->fetchAll();
-
-    // === ФОРМИРУЕМ ОТВЕТ ===
+    // Форматирование для клиента
     $notes = [];
     foreach ($rows as $row) {
         $notes[] = [
@@ -84,14 +43,10 @@ try {
         ];
     }
 
-    // Пустой массив — это 200 OK, не ошибка!
     http_response_code(200);
     echo json_encode($notes, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode([
-        'error' => 'Ошибка подключения к базе данных'
-    ], JSON_UNESCAPED_UNICODE);
-    exit;
+    echo json_encode(['error' => 'Ошибка сервера'], JSON_UNESCAPED_UNICODE);
 }
