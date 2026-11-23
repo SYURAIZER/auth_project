@@ -1,7 +1,7 @@
 <?php
 /**
  * СЛОЙ БД: работа с заметками.
- * Только SQL. Никакого HTML, $_POST, $_SESSION.
+ * Только SQL. Без HTML и суперглобалов.
  */
 class NoteModel
 {

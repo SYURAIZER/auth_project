@@ -1,4 +1,5 @@
 <?php
+/** @var string $old_login */
 /** @var array|null $blocked_user */
 /** @var array $puzzle */
 /** @var string $message */
@@ -60,7 +61,7 @@
                 <div class="form-group">
                     <label>Логин *</label>
                     <input type="text" name="login" placeholder="Введите логин" required
-                           value="<?= htmlspecialchars($_POST['login'] ?? '') ?>">
+                       value="<?= htmlspecialchars($old_login) ?>">
                 </div>
 
                 <div class="form-group">

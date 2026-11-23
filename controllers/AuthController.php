@@ -31,6 +31,7 @@ class AuthController
             'message_title' => '',
             'blocked_user'  => null,
             'show_sidebar'  => false,
+            'old_login'     => '',
         ];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -48,6 +49,8 @@ class AuthController
                 $login    = trim($_POST['login'] ?? '');
                 $password = $_POST['password'] ?? '';
                 $pieces   = $_POST['pieces'] ?? [];
+
+                $data['old_login'] = $login;
 
                 // SQL ушёл в модель
                 $user = $this->users->findByLogin($login);
